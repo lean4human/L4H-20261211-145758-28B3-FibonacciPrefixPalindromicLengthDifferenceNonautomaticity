@@ -1,0 +1,113 @@
+{
+  "clauses": [
+    {
+      "excerpt": "Let $u_f$ be the Fibonacci word beginning with $a$, obtained by iterating the substitution $a\\mapsto ab$ and $b\\mapsto a$.",
+      "id": "word",
+      "lean_fragment": "def fibonacciWordSubstitution (letter : Bool) : List Bool :=\n  if letter then [false] else [false, true]\n\n/-- Each iterate is a prefix of the fixed point. Its length is at least one more\nthan the iteration number, since the initial letter is always a. -/\ndef fibonacciWordIterate : ℕ → List Bool\n  | 0 => [false]\n  | n + 1 => (fibonacciWordIterate n).flatMap fibonacciWordSubstitution",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "For $n\\ge 0$, let $P(n)$ be the minimum number of nonempty palindromes whose concatenation is the length-$n$ prefix of $u_f$, with $P(0)=0$.",
+      "id": "palindromic-length",
+      "lean_fragment": "def fibonacciPalFactors (word : List Bool) (k : ℕ) : Prop :=\n  ∃ pieces : List (List Bool), pieces.flatten = word ∧ pieces.length = k ∧\n    ∀ piece ∈ pieces, piece ≠ [] ∧ List.Palindrome piece\n\n/-- Every word has a factorization into its individual letters. -/\nnoncomputable def fibonacciPalLength (word : List Bool) : ℕ := by\n  classical\n  have existsFactorization : ∃ k, fibonacciPalFactors word k := by\n    refine ⟨word.length, word.map (fun a => [a]), ?_, by simp, ?_⟩\n    · induction word with\n      | nil => rfl\n      | cons a rest ih => simpa using congrArg (List.cons a) ih\n    · intro piece hpiece\n      obtain ⟨a, _, rfl⟩ := List.mem_map.mp hpiece\n      exact ⟨by simp, List.Palindrome.singleton a⟩\n  exact Nat.find existsFactorization",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Define the integer first difference $d_f(n)=P(n+1)-P(n)$.",
+      "id": "integer-difference",
+      "lean_fragment": "  let P : ℕ → ℕ := fun n => fibonacciPalLength ((fibonacciWordIterate n).take n)\n  let difference : ℕ → ℤ := fun n => (P (n + 1) : ℤ) - (P n : ℤ)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Set $F_0=0$, $F_1=1$, and $F_{j+2}=F_{j+1}+F_j$ for $j\\ge 0$. For $n>0$, write $(n)_F=a_r\\cdots a_0$ for the canonical Zeckendorf representation, with $a_i\\in\\{0,1\\}$, $a_r=1$, $a_i a_{i+1}=0$ for $0\\le i<r$, and $n=\\sum_{i=0}^r a_i F_{i+2}$. Set $(0)_F=0$.",
+      "id": "canonical-digits",
+      "lean_fragment": "def fibonacciPlaceValue : ℕ → List Bool → ℕ\n  | _, [] => 0\n  | i, digit :: rest =>\n      (if digit then Nat.fib (i + 2) else 0) + fibonacciPlaceValue (i + 1) rest\n\n/-- The canonical Fibonacci digits are written from most to least significant. -/\ndef fibonacciRepresentation (n : ℕ) (digits : List Bool) : Prop :=\n  (n = 0 ∧ digits = [false]) ∨\n    (0 < n ∧ (∃ rest : List Bool, digits = true :: rest) ∧\n      (∀ left right : List Bool, digits ≠ left ++ [true, true] ++ right) ∧\n      fibonacciPlaceValue 0 digits.reverse = n)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "For every finite binary word $s$, let $i_s(0),i_s(1),\\ldots$ enumerate in increasing order all indices $n\\ge 0$ for which $(n)_F$ ends in $s$, when such indices exist. The Fibonacci kernel of a sequence $w$ consists of the distinct sequences $(w(i_s(j)))_{j\\ge 0}$ obtained from the nonempty index sets.",
+      "id": "suffix-kernel",
+      "lean_fragment": "/-- Select all indices whose canonical representation has the given suffix. -/\ndef fibonacciSuffixIndices (tailDigits : List Bool) : Set ℕ :=\n  {n | ∃ left : List Bool, fibonacciRepresentation n (left ++ tailDigits)}\n\n/-- Each nonempty suffix class is infinite and is enumerated in increasing order. -/\ndef fibonacciSuffixKernel {A : Type*} (sequence : ℕ → A) : Set (ℕ → A) :=\n  {subsequence | ∃ tailDigits : List Bool, ∃ indices : ℕ → ℕ,\n    StrictMono indices ∧ Set.range indices = fibonacciSuffixIndices tailDigits ∧\n      subsequence = fun n => sequence (indices n)}",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Here a Fibonacci-regular sequence admits a finite integer linear representation given by a row vector $v$, two square matrices $M_0,M_1$ of a common size, and a column vector $z$ such that $P(n)=v M_{a_r}\\cdots M_{a_0} z$ for every $n\\ge 0$ with $(n)_F=a_r\\cdots a_0$.",
+      "id": "regularity",
+      "lean_fragment": "def fibonacciRegularSequence (sequence : ℕ → ℤ) : Prop :=\n  ∃ dimension : ℕ, ∃ initialVector terminalVector : Fin dimension → ℤ,\n    ∃ transition : Bool → Fin dimension → Fin dimension → ℤ,\n      ∀ (n : ℕ) (digits : List Bool), fibonacciRepresentation n digits →\n        let column := digits.foldr\n          (fun digit (vector : Fin dimension → ℤ) i =>\n            Finset.univ.sum (fun j : Fin dimension => transition digit i j * vector j))\n          terminalVector\n        sequence n = Finset.univ.sum (fun i : Fin dimension => initialVector i * column i)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Conjecture Eighteen asserts that the Fibonacci kernel of $d_f$ is infinite, equivalently that $d_f$ is not Fibonacci-automatic. The conjecture concludes that $P$ is not Fibonacci-regular.",
+      "id": "conjecture",
+      "lean_fragment": "def wishpool_target_prop : Prop :=\n  let P : ℕ → ℕ := fun n => fibonacciPalLength ((fibonacciWordIterate n).take n)\n  let difference : ℕ → ℤ := fun n => (P (n + 1) : ℤ) - (P n : ℤ)\n  ¬ (fibonacciSuffixKernel difference).Finite ∧\n    ¬ fibonacciRegularSequence (fun n => (P n : ℤ))",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "open-question",
+  "producer_operation": "site-publication-8c5e4d5885410c81625848980846797905179d2b",
+  "reading": {
+    "en": {
+      "contribution": "The formal statement expresses nonautomaticity through the infinite suffix kernel of the first difference. It includes the conjecture’s conclusion that the prefix length lacks a finite integer linear representation in Fibonacci numeration.",
+      "credit": "Anna E. Frid, Enzo Laborde, and Jarkko Peltomäki posed Conjecture Eighteen and reported a computational lower bound of two thousand three hundred seventy-seven for the kernel size.",
+      "motivation": "The Fibonacci word is automatic in Fibonacci numeration. Its prefix palindromic length gives a natural candidate for a finite-valued first difference that fails Fibonacci automaticity.",
+      "statement": "Let $u_f$ be the Fibonacci word beginning with $a$, obtained by iterating the substitution $a\\mapsto ab$ and $b\\mapsto a$. For $n\\ge 0$, let $P(n)$ be the minimum number of nonempty palindromes whose concatenation is the length-$n$ prefix of $u_f$, with $P(0)=0$. Define the integer first difference $d_f(n)=P(n+1)-P(n)$.\n\nSet $F_0=0$, $F_1=1$, and $F_{j+2}=F_{j+1}+F_j$ for $j\\ge 0$. For $n>0$, write $(n)_F=a_r\\cdots a_0$ for the canonical Zeckendorf representation, with $a_i\\in\\{0,1\\}$, $a_r=1$, $a_i a_{i+1}=0$ for $0\\le i<r$, and $n=\\sum_{i=0}^r a_i F_{i+2}$. Set $(0)_F=0$.\n\nFor every finite binary word $s$, let $i_s(0),i_s(1),\\ldots$ enumerate in increasing order all indices $n\\ge 0$ for which $(n)_F$ ends in $s$, when such indices exist. The Fibonacci kernel of a sequence $w$ consists of the distinct sequences $(w(i_s(j)))_{j\\ge 0}$ obtained from the nonempty index sets.\n\nConjecture Eighteen asserts that the Fibonacci kernel of $d_f$ is infinite, equivalently that $d_f$ is not Fibonacci-automatic. The conjecture concludes that $P$ is not Fibonacci-regular. Here a Fibonacci-regular sequence admits a finite integer linear representation given by a row vector $v$, two square matrices $M_0,M_1$ of a common size, and a column vector $z$ such that $P(n)=v M_{a_r}\\cdots M_{a_0} z$ for every $n\\ge 0$ with $(n)_F=a_r\\cdots a_0$.",
+      "title": "Nonautomaticity of the Fibonacci word’s prefix palindromic length difference"
+    },
+    "zh": {
+      "contribution": "形式化以差分的后缀核无限刻画非自动性，并保留原猜想所述的推论，即前缀回文长度不具有斐波那契数制下的有限维整数线性表示。",
+      "credit": "安娜·弗里德、恩佐·拉博尔德和亚尔科·佩尔托迈基提出猜想十八，并以计算得到两千三百七十七这一核基数下界。",
+      "motivation": "斐波那契词本身是斐波那契自动序列。原猜想考察其前缀回文长度的一阶差分能否给出取值有限而非斐波那契自动的实例。",
+      "statement": "设 $u_f$ 为从字母 $a$ 出发迭代替换 $a\\mapsto ab$、$b\\mapsto a$ 得到的斐波那契词。对 $n\\ge 0$，记 $P(n)$ 为将 $u_f$ 的长度为 $n$ 的前缀分解成非空回文所需的最少块数，并取 $P(0)=0$。定义整数一阶差分 $d_f(n)=P(n+1)-P(n)$。\n\n令 $F_0=0$、$F_1=1$，且对 $j\\ge 0$ 令 $F_{j+2}=F_{j+1}+F_j$。对 $n>0$，以 $(n)_F=a_r\\cdots a_0$ 表示其标准 Zeckendorf 表示，其中 $a_i\\in\\{0,1\\}$、$a_r=1$，对 $0\\le i<r$ 有 $a_i a_{i+1}=0$，并且 $n=\\sum_{i=0}^r a_i F_{i+2}$。约定 $(0)_F=0$。\n\n对每个有限二进制词 $s$，若存在使 $(n)_F$ 以 $s$ 为后缀的下标 $n\\ge 0$，就按递增顺序将所有这样的下标记作 $i_s(0),i_s(1),\\ldots$。序列 $w$ 的斐波那契核由非空下标集给出的各不相同的子序列 $(w(i_s(j)))_{j\\ge 0}$ 组成。\n\n猜想十八断言 $d_f$ 的斐波那契核是无限集，等价地说，$d_f$ 不是斐波那契自动序列。原文由此断言 $P$ 不是斐波那契正则序列。这里的斐波那契正则性指存在有限维整数线性表示，即一个行向量 $v$、两个同阶方阵 $M_0,M_1$ 和一个列向量 $z$，使得对每个表示为 $(n)_F=a_r\\cdots a_0$ 的 $n\\ge 0$，都有 $P(n)=v M_{a_r}\\cdots M_{a_0} z$。",
+      "title": "斐波那契词前缀回文长度差分的非自动性"
+    }
+  },
+  "repository": "lean4human/L4H-20261211-145758-28B3-FibonacciPrefixPalindromicLengthDifferenceNonautomaticity",
+  "review_scope": {
+    "boundary_cases": "The empty prefix uses zero blocks, zero has a single zero digit, and the empty suffix selects all indices. Impossible suffixes supply no nonempty subsequence.",
+    "correspondence": {
+      "conclusion": "The kernel of the first difference is infinite, equivalently the first difference is not Fibonacci-automatic. The source concludes that the prefix length is not Fibonacci-regular.",
+      "correspondence": "Finite iterates provide the required prefixes. The digit relation evaluates canonical numerals, the suffix indices are exhaustively enumerated, and the right fold computes the stated matrix product.",
+      "definitions": "The Fibonacci word, minimal palindrome factorization, integer difference, canonical numeral, suffix kernel, and finite integer representation are accounted for by source anchors.",
+      "hypotheses": "The word is fixed by the specified substitution. Indices are natural and suffixes range over all finite binary words. No hypothesis of eventual regularity or finite kernel is assumed.",
+      "reviewer": "site-review-A6JWT-PvdPQLUjX4K_znBnXNo1LlNRCXBtAJdgR3Vlw",
+      "scope": "The source target is the independently numbered Conjecture Eighteen, including its nonregularity consequence. Conjecture Seventeen concerns a different sequence and kernel.",
+      "source_statement": "Subsection Two on printed page fourteen states Conjecture Eighteen about the Fibonacci word’s prefix palindromic length difference and its stated nonregularity consequence."
+    },
+    "dependencies": "The canonical digit theorem and finite-kernel criterion are in subsection Two. Mathlib supplies the elementary list, Fibonacci, set, and summation operations used by the target.",
+    "domains": "Word letters and digits are Boolean, indices and lengths are natural numbers, and the difference and the representation coefficients are integers.",
+    "nonvacuity": "Singleton factors witness the existence of a factorization for each finite prefix. Standard numerals exist for every natural index. The original sequence belongs to the kernel by the empty suffix.",
+    "preparer": "site-publication-8c5e4d5885410c81625848980846797905179d2b",
+    "reviewer": "site-review-A6JWT-PvdPQLUjX4K_znBnXNo1LlNRCXBtAJdgR3Vlw",
+    "source_sha256": "484f9b4bcd438e59f110e53117f6bef87bfc4659fba00c59c1df1313496179c2",
+    "target_digest": "2c73cd623ede8e75cdfe4664bef84d64f0215908762562a5faf01ed8242125e8"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "Anna E. Frid",
+      "Enzo Laborde",
+      "Jarkko Peltomäki"
+    ],
+    "locator": "Section Five, subsection Two, Conjecture Eighteen, on printed page fourteen of arXiv version two.",
+    "path": "README.md",
+    "prior_credit": "Frid, Laborde, and Peltomäki formulated the conjecture and reported a computational lower bound for the size of the Fibonacci kernel of the first difference.",
+    "revision": "8c5e4d5885410c81625848980846797905179d2b",
+    "sha256": "484f9b4bcd438e59f110e53117f6bef87bfc4659fba00c59c1df1313496179c2"
+  },
+  "source_digest": "484f9b4bcd438e59f110e53117f6bef87bfc4659fba00c59c1df1313496179c2",
+  "sources": {
+    "README.md": {
+      "sha256": "484f9b4bcd438e59f110e53117f6bef87bfc4659fba00c59c1df1313496179c2"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib\n\n/-- The substitution uses false for a and true for b. -/\ndef fibonacciWordSubstitution (letter : Bool) : List Bool :=\n  if letter then [false] else [false, true]\n\n/-- Each iterate is a prefix of the fixed point. Its length is at least one more\nthan the iteration number, since the initial letter is always a. -/\ndef fibonacciWordIterate : ℕ → List Bool\n  | 0 => [false]\n  | n + 1 => (fibonacciWordIterate n).flatMap fibonacciWordSubstitution\n\n/-- A factorization of a finite word into exactly k nonempty palindromes. -/\ndef fibonacciPalFactors (word : List Bool) (k : ℕ) : Prop :=\n  ∃ pieces : List (List Bool), pieces.flatten = word ∧ pieces.length = k ∧\n    ∀ piece ∈ pieces, piece ≠ [] ∧ List.Palindrome piece\n\n/-- Every word has a factorization into its individual letters. -/\nnoncomputable def fibonacciPalLength (word : List Bool) : ℕ := by\n  classical\n  have existsFactorization : ∃ k, fibonacciPalFactors word k := by\n    refine ⟨word.length, word.map (fun a => [a]), ?_, by simp, ?_⟩\n    · induction word with\n      | nil => rfl\n      | cons a rest ih => simpa using congrArg (List.cons a) ih\n    · intro piece hpiece\n      obtain ⟨a, _, rfl⟩ := List.mem_map.mp hpiece\n      exact ⟨by simp, List.Palindrome.singleton a⟩\n  exact Nat.find existsFactorization\n\n/-- Evaluate digits from least significant to most significant, starting at\nthe place whose weight is the Fibonacci number with index i plus two. -/\ndef fibonacciPlaceValue : ℕ → List Bool → ℕ\n  | _, [] => 0\n  | i, digit :: rest =>\n      (if digit then Nat.fib (i + 2) else 0) + fibonacciPlaceValue (i + 1) rest\n\n/-- The canonical Fibonacci digits are written from most to least significant. -/\ndef fibonacciRepresentation (n : ℕ) (digits : List Bool) : Prop :=\n  (n = 0 ∧ digits = [false]) ∨\n    (0 < n ∧ (∃ rest : List Bool, digits = true :: rest) ∧\n      (∀ left right : List Bool, digits ≠ left ++ [true, true] ++ right) ∧\n      fibonacciPlaceValue 0 digits.reverse = n)\n\n/-- Select all indices whose canonical representation has the given suffix. -/\ndef fibonacciSuffixIndices (tailDigits : List Bool) : Set ℕ :=\n  {n | ∃ left : List Bool, fibonacciRepresentation n (left ++ tailDigits)}\n\n/-- Each nonempty suffix class is infinite and is enumerated in increasing order. -/\ndef fibonacciSuffixKernel {A : Type*} (sequence : ℕ → A) : Set (ℕ → A) :=\n  {subsequence | ∃ tailDigits : List Bool, ∃ indices : ℕ → ℕ,\n    StrictMono indices ∧ Set.range indices = fibonacciSuffixIndices tailDigits ∧\n      subsequence = fun n => sequence (indices n)}\n\n/-- A Fibonacci-regular sequence has a finite integer linear representation.\nFolding from the right computes the digit-matrix product applied to the\nterminal vector. -/\ndef fibonacciRegularSequence (sequence : ℕ → ℤ) : Prop :=\n  ∃ dimension : ℕ, ∃ initialVector terminalVector : Fin dimension → ℤ,\n    ∃ transition : Bool → Fin dimension → Fin dimension → ℤ,\n      ∀ (n : ℕ) (digits : List Bool), fibonacciRepresentation n digits →\n        let column := digits.foldr\n          (fun digit (vector : Fin dimension → ℤ) i =>\n            Finset.univ.sum (fun j : Fin dimension => transition digit i j * vector j))\n          terminalVector\n        sequence n = Finset.univ.sum (fun i : Fin dimension => initialVector i * column i)\n\n/-- Conjecture Eighteen of Frid, Laborde, and Peltomäki, with its stated consequence. -/\ndef wishpool_target_prop : Prop :=\n  let P : ℕ → ℕ := fun n => fibonacciPalLength ((fibonacciWordIterate n).take n)\n  let difference : ℕ → ℤ := fun n => (P (n + 1) : ℤ) - (P n : ℤ)\n  ¬ (fibonacciSuffixKernel difference).Finite ∧\n    ¬ fibonacciRegularSequence (fun n => (P n : ℤ))\n",
+    "state": "preparing",
+    "target_digest": "2c73cd623ede8e75cdfe4664bef84d64f0215908762562a5faf01ed8242125e8"
+  },
+  "target_id": "proposition"
+}
