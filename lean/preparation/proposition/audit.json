@@ -1,0 +1,97 @@
+{
+  "clauses": [
+    {
+      "boundary_cases": "At index zero the iterate is a singleton and the prefix of length zero is empty, as in the source.",
+      "clause": "word",
+      "conclusion": "The nth iterate contains the first n letters of the infinite fixed point, so the target uses the required prefix.",
+      "definitions": "The Boolean letters false and true stand for a and b. Flat mapping applies the stated image to each letter of an iterate.",
+      "dependencies": "The encoding uses list recursion and substitution by flat mapping, with the word specified on printed page thirteen.",
+      "hypotheses": "The initial list contains a alone. The image of a begins with a, which ensures nested prefixes under iteration.",
+      "nonvacuity": "Each iteration increases the length by at least one, since an a is present and its image has length two.",
+      "quantifiers": "The substitution is fixed by the source, with no additional quantifier over the choice of an infinite word.",
+      "scope_and_credit": "The word belongs to subsection Two of Frid, Laborde, and Peltomäki. Conjecture Seventeen concerns a different substitution.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The empty list of factors yields count zero. Deleting any empty blocks in a convention allowing them preserves the minimum.",
+      "clause": "palindromic-length",
+      "conclusion": "The natural minimum operator selects the least feasible count, which is the source’s palindromic length.",
+      "definitions": "The pieces concatenate to the word, have the prescribed count, and each is a nonempty palindrome.",
+      "dependencies": "The definition uses recursive list operations, the list palindrome predicate and an explicit existence witness for the minimum.",
+      "hypotheses": "Flattening uses the listed order and consumes the whole word. The predicate permits all positive block lengths.",
+      "nonvacuity": "Decomposition into singleton letters witnesses a feasible count for every word, including the empty input.",
+      "quantifiers": "For each natural prefix length the minimum ranges over all finite lists of factors of that prefix.",
+      "scope_and_credit": "The introduction defines palindromic length of prefixes. The conjecture specializes it to the fixed Fibonacci word.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The empty and singleton prefixes have lengths zero and one in the factorization count, giving an initial difference of one.",
+      "clause": "integer-difference",
+      "conclusion": "The subtraction order matches Definition Three and determines the difference tested by the kernel condition.",
+      "definitions": "The two natural minima are converted to integers before the value at the current index is subtracted from the next value.",
+      "dependencies": "Definition Three gives the difference. The finite value bound from Lemma Four is intrinsic to the sequence.",
+      "hypotheses": "No monotonicity of prefix palindromic length is assumed. Integer subtraction admits a negative difference.",
+      "nonvacuity": "Both finite prefixes and their minimal counts are defined at every input, giving a total integer sequence.",
+      "quantifiers": "For every natural index from zero, both terms use the same prefix function for the fixed Fibonacci word.",
+      "scope_and_credit": "The signed integer values encode the minus, zero, and plus alphabet used to discuss the same sequence in the article.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Zero is represented by the one-digit list containing false. Positive numerals exclude leading zeros.",
+      "clause": "canonical-digits",
+      "conclusion": "These conditions select the canonical Zeckendorf digits in the order stated on printed page thirteen.",
+      "definitions": "Digits are reversed for place evaluation, so the rightmost digit has weight given by the Fibonacci number of index two.",
+      "dependencies": "The code uses Nat.fib and the source’s existence and uniqueness result for the canonical Fibonacci numerals.",
+      "hypotheses": "The positive branch requires a leading one, excludes adjacent ones, and equates the weighted sum to the index.",
+      "nonvacuity": "Canonical numerals exist for all positive indices as stated in the source, with a separate convention for zero.",
+      "quantifiers": "The digit relation ranges over natural numbers and finite binary lists and distinguishes zero from every positive index.",
+      "scope_and_credit": "The canonical representation and its digit conventions are given in subsection Two of the source paper.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The empty suffix selects all indices. Adjacent ones yield no match. Including the single empty sequence would preserve infinitude.",
+      "clause": "suffix-kernel",
+      "conclusion": "The sequence values are read on all matching indices in increasing order, agreeing with the original suffix construction.",
+      "definitions": "A match is a canonical numeral ending with the suffix. The kernel is a set of entire sequences so equal outputs occur once.",
+      "dependencies": "Unique canonical digits determine the class. Every infinite subset of the natural numbers admits an increasing enumeration.",
+      "hypotheses": "Exact range prevents omissions. A realizable suffix has no adjacent ones, so arbitrarily long numerals can end with it.",
+      "nonvacuity": "The empty suffix contributes the original sequence. Prepending one then sufficiently many zeros gives infinitely many matches for any admissible suffix.",
+      "quantifiers": "The suffix ranges over all finite binary lists. The chosen indices are strictly increasing with exact range the suffix class.",
+      "scope_and_credit": "The Fibonacci suffix kernel is defined in subsection Two. The binary arithmetic-progression kernel belongs to Conjecture Seventeen.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Zero consumes the single zero digit. Dimension zero yields the zero sequence and cannot represent the prefix length here.",
+      "clause": "regularity",
+      "conclusion": "The final sum applies the initial row to the matrix product, giving the finite integer linear representation in the manuscript.",
+      "definitions": "The integer transition for each digit is a square matrix. The right fold applies the digit product to the terminal column.",
+      "dependencies": "The article points to bibliography items Nineteen and Ten for regularity. The target uses a linear representation over the integers.",
+      "hypotheses": "All coefficients use the same finite dimension and only canonical digit words constrain the formula.",
+      "nonvacuity": "Each natural number, including zero, has a standard numeral, so the universally quantified output equation applies at every input.",
+      "quantifiers": "One finite dimension and fixed vectors and matrices must work for every natural number and its canonical digits.",
+      "scope_and_credit": "This is the regularity in the consequence of Conjecture Eighteen, concerning the prefix function of the same fixed word.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The kernel uses all indices including zero. A finite computational lower bound cannot settle that the kernel is infinite.",
+      "clause": "conjecture",
+      "conclusion": "The source states nonautomaticity of the difference and infers nonregularity of the prefix length. The target records both assertions.",
+      "definitions": "The first conjunct negates finiteness of the difference kernel. The second negates Fibonacci regularity of the prefix-length sequence.",
+      "dependencies": "The paper’s finite-kernel criterion identifies nonautomaticity with infinite kernel in this setting.",
+      "hypotheses": "The fixed target assumes neither claim. The finite experiment reported in the article adds no hypothesis or cutoff.",
+      "nonvacuity": "The definitions supply a fixed word, total prefix lengths, and a kernel containing the full first difference from the empty suffix.",
+      "quantifiers": "The claim concerns the one fixed Fibonacci word. The second negation ranges over every finite integer representation of its prefix length.",
+      "scope_and_credit": "All three authors are credited for Conjecture Eighteen. The independently numbered period-doubling result does not address this word or kernel.",
+      "verdict": "matches"
+    }
+  ],
+  "disposition": "supported",
+  "omitted_source_clauses": [],
+  "proposal_digest": "8a41f8224560efbc77a31fc5b19456a856c54f05bf568321b6ba3a55c0969d05",
+  "repository": "lean4human/L4H-20261211-145758-28B3-FibonacciPrefixPalindromicLengthDifferenceNonautomaticity",
+  "reviewer_operation": "site-review-A6JWT-PvdPQLUjX4K_znBnXNo1LlNRCXBtAJdgR3Vlw",
+  "schema": "mathesis.paper-target-audit.v1",
+  "source_completeness_argument": "The seven anchored clauses account for the fixed Fibonacci substitution and its prefixes, the minimum palindrome factorization, the integer first difference, the canonical representations, all suffix-index subsequences, the integer linear representation, and both negative claims. The empty prefix, the zero numeral, the empty suffix and impossible suffixes are covered in the boundary checks. The source states nonregularity as a consequence of nonautomaticity. Its computations support the conjecture without adding premises or settling either claim. The independently numbered period-doubling conjecture applies to another word and another kernel.",
+  "source_digest": "484f9b4bcd438e59f110e53117f6bef87bfc4659fba00c59c1df1313496179c2",
+  "target_id": "proposition"
+}

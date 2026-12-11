@@ -24,6 +24,30 @@
           "value": "若猜想成立，斐波那契词将成为一个前缀回文长度非斐波那契正则、且有限值一阶差分非斐波那契自动的斐波那契自动词实例。"
         }
       },
+      "review": {
+        "boundary_cases": "The empty prefix uses zero blocks, zero has a single zero digit, and the empty suffix selects all indices. Impossible suffixes supply no nonempty subsequence.",
+        "correspondence": {
+          "conclusion": "The kernel of the first difference is infinite, equivalently the first difference is not Fibonacci-automatic. The source concludes that the prefix length is not Fibonacci-regular.",
+          "correspondence": "Finite iterates provide the required prefixes. The digit relation evaluates canonical numerals, the suffix indices are exhaustively enumerated, and the right fold computes the stated matrix product.",
+          "definitions": "The Fibonacci word, minimal palindrome factorization, integer difference, canonical numeral, suffix kernel, and finite integer representation are accounted for by source anchors.",
+          "hypotheses": "The word is fixed by the specified substitution. Indices are natural and suffixes range over all finite binary words. No hypothesis of eventual regularity or finite kernel is assumed.",
+          "reviewer": "site-review-A6JWT-PvdPQLUjX4K_znBnXNo1LlNRCXBtAJdgR3Vlw",
+          "scope": "The source target is the independently numbered Conjecture Eighteen, including its nonregularity consequence. Conjecture Seventeen concerns a different sequence and kernel.",
+          "source_statement": "Subsection Two on printed page fourteen states Conjecture Eighteen about the Fibonacci word’s prefix palindromic length difference and its stated nonregularity consequence."
+        },
+        "dependencies": "The canonical digit theorem and finite-kernel criterion are in subsection Two. Mathlib supplies the elementary list, Fibonacci, set, and summation operations used by the target.",
+        "domains": "Word letters and digits are Boolean, indices and lengths are natural numbers, and the difference and the representation coefficients are integers.",
+        "evidence": {
+          "audit_sha256": "ef22db8992a385a6a5ccb4b6189aa46bdebde4d6ca77cc9a20f2c8237d687dcf",
+          "owner_pull_request": 1,
+          "proposal_sha256": "8a41f8224560efbc77a31fc5b19456a856c54f05bf568321b6ba3a55c0969d05"
+        },
+        "nonvacuity": "Singleton factors witness the existence of a factorization for each finite prefix. Standard numerals exist for every natural index. The original sequence belongs to the kernel by the empty suffix.",
+        "preparer": "site-publication-8c5e4d5885410c81625848980846797905179d2b",
+        "reviewer": "site-review-A6JWT-PvdPQLUjX4K_znBnXNo1LlNRCXBtAJdgR3Vlw",
+        "source_sha256": "484f9b4bcd438e59f110e53117f6bef87bfc4659fba00c59c1df1313496179c2",
+        "target_digest": "2c73cd623ede8e75cdfe4664bef84d64f0215908762562a5faf01ed8242125e8"
+      },
       "source": {
         "authors": [
           "Anna E. Frid",
@@ -36,7 +60,7 @@
         "revision": "8c5e4d5885410c81625848980846797905179d2b",
         "sha256": "484f9b4bcd438e59f110e53117f6bef87bfc4659fba00c59c1df1313496179c2"
       },
-      "state": "preparing",
+      "state": "ready",
       "target_digest": "2c73cd623ede8e75cdfe4664bef84d64f0215908762562a5faf01ed8242125e8"
     }
   }
